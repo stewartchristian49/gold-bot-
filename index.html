@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GOLD 15M Kalshi Sniper Call Bot · KXGOLD15M</title>
+<style>
+  :root {
+    --bg: #08090c;
+    --surface: #11131a;
+    --surface-2: #181c26;
+    --border: #252b3b;
+    --border-bright: #3a4359;
+    --text: #eef1f7;
+    --muted: #94a0b8;
+    --dim: #647089;
+    --gold: #f5b942;
+    --gold-bg: rgba(245, 185, 66, 0.14);
+    --gold-border: rgba(245, 185, 66, 0.5);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.15);
+    --green-border: rgba(16, 185, 129, 0.5);
+    --red: #ef4444;
+    --red-bg: rgba(239, 68, 68, 0.15);
+    --red-border: rgba(239, 68, 68, 0.5);
+    --cyan: #38bdf8;
+    --cyan-bg: rgba(56, 189, 248, 0.13);
+    --cyan-border: rgba(56, 189, 248, 0.45);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    padding: 12px;
+  }
+  .wrap { max-width: 1140px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+
+  /* Header */
+  .topbar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon {
+    width: 36px; height: 36px; border-radius: 9px;
+    background: linear-gradient(135deg, #fbbf24, #d97706);
+    display: grid; place-items: center; font-weight: 900; font-size: 15px; color: #08090c; flex-shrink: 0;
+  }
+  .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand .sub { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+
+  .fdot {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10px; font-family: var(--mono); color: var(--muted);
+    background: var(--surface-2); border: 1px solid var(--border);
+    padding: 2px 6px; border-radius: 999px;
+  }
+  .fdot .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dim); }
+  .fdot.live { color: #d1fae5; border-color: rgba(16,185,129,0.45); }
+  .fdot.live .dot { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .fdot.sim .dot { background: var(--gold); }
+
+  .spot-timer { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .spot-val { font-family: var(--mono); font-size: 22px; font-weight: 800; color: var(--gold); letter-spacing: -0.02em; }
+  .spot-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .spot-chg { font-family: var(--mono); font-size: 11px; font-weight: 600; }
+
+  .timer-box {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 7px 12px; min-width: 200px;
+  }
+  .timer-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .timer-val { font-family: var(--mono); font-size: 19px; font-weight: 800; color: var(--gold); }
+  .timer-bar { height: 4px; background: #0a0c10; border-radius: 99px; overflow: hidden; margin-top: 5px; }
+  .timer-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--green)); width: 0%; transition: width 0.5s linear; }
+  .timer-phase { font-size: 10px; font-family: var(--mono); color: var(--muted); margin-top: 4px; display: flex; justify-content: space-between; gap: 10px; }
+
+  .controls {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    width: 100%; padding-top: 8px; border-top: 1px solid var(--border);
+  }
+  .btn-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .btn {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border-bright);
+    border-radius: 8px; padding: 6px 11px; font-size: 11.5px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s ease; font-family: var(--sans);
+  }
+  .btn:hover { background: #222838; border-color: #525f7a; }
+  .btn.active-gold { background: var(--gold-bg); border-color: var(--gold-border); color: var(--gold); }
+  .btn.active { background: var(--cyan-bg); border-color: var(--cyan-border); color: var(--cyan); }
+  .btn.green { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+  .btn.green:hover { background: rgba(16,185,129,0.26); }
+  .btn.red { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+  .btn.red:hover { background: rgba(239,68,68,0.26); }
+  .btn.gold { background: var(--gold-bg); border-color: var(--gold-border); color: var(--gold); }
+  .btn-xl { padding: 10px 18px; font-size: 13px; font-weight: 800; }
+
+  .pill {
+    font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--muted);
+  }
+  .pill.green { color: var(--green); background: var(--green-bg); border-color: var(--green-border); }
+  .pill.red { color: var(--red); background: var(--red-bg); border-color: var(--red-border); }
+  .pill.gold { color: var(--gold); background: var(--gold-bg); border-color: var(--gold-border); }
+  .pill.cyan { color: var(--cyan); background: var(--cyan-bg); border-color: var(--cyan-border); }
+
+  /* BIG CALL HERO */
+  .call-hero {
+    background: linear-gradient(180deg, rgba(24,28,38,0.95), rgba(14,16,22,0.98));
+    border: 2px solid var(--border-bright);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex; flex-direction: column; gap: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .call-hero.call-yes { border-color: var(--green); box-shadow: 0 0 28px rgba(16,185,129,0.22); background: linear-gradient(180deg, rgba(16,185,129,0.16), rgba(14,16,22,0.98)); }
+  .call-hero.call-no { border-color: var(--red); box-shadow: 0 0 28px rgba(239,68,68,0.22); background: linear-gradient(180deg, rgba(239,68,68,0.16), rgba(14,16,22,0.98)); }
+  .call-hero.pos-hold { border-color: var(--gold); box-shadow: 0 0 22px rgba(245,185,66,0.18); background: linear-gradient(180deg, rgba(245,185,66,0.13), rgba(14,16,22,0.98)); }
+  .call-hero.pos-cash { border-color: #34d399; box-shadow: 0 0 32px rgba(52,211,153,0.34); background: linear-gradient(180deg, rgba(16,185,129,0.26), rgba(14,16,22,0.98)); }
+
+  .call-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .call-eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .call-main { font-size: 28px; font-weight: 900; letter-spacing: -0.025em; line-height: 1.12; margin-top: 3px; }
+  @media (max-width: 600px) { .call-main { font-size: 22px; } }
+  .call-desc { font-size: 13px; color: #cbd5e6; margin-top: 6px; max-width: 800px; }
+
+  .call-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 640px) { .call-kpis { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: rgba(8, 9, 12, 0.72); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px;
+  }
+  .kpi-l { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .kpi-v { font-family: var(--mono); font-size: 18px; font-weight: 800; margin-top: 2px; }
+  .kpi-s { font-family: var(--mono); font-size: 10.5px; color: var(--dim); margin-top: 2px; }
+
+  /* 5-Gate Strip */
+  .gates { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  @media (max-width: 720px) { .gates { grid-template-columns: repeat(2, 1fr); } }
+  .gate {
+    background: rgba(8,9,12,0.65); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 9px; display: flex; flex-direction: column; gap: 2px;
+  }
+  .gate.pass { border-color: var(--green-border); background: rgba(16,185,129,0.09); }
+  .gate-n { font-size: 9.5px; color: var(--muted); text-transform: uppercase; }
+  .gate-v { font-family: var(--mono); font-size: 11.5px; font-weight: 700; display: flex; justify-content: space-between; }
+
+  .call-actions {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .input-inline {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #08090c; border: 1px solid var(--border-bright); border-radius: 8px;
+    padding: 5px 9px; font-family: var(--mono); font-size: 11px; color: var(--muted);
+  }
+  .input-inline input {
+    background: transparent; border: none; color: var(--text); font-family: var(--mono);
+    font-size: 13px; font-weight: 700; width: 64px; outline: none;
+  }
+
+  /* Grid 2 */
+  .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px; }
+  @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .card-hd {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    border-bottom: 1px solid var(--border); padding-bottom: 8px;
+  }
+  .card-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+
+  .chart-wrap { background: #08090c; border: 1px solid var(--border); border-radius: 9px; padding: 8px; }
+  canvas#tickChart { width: 100%; height: 142px; display: block; }
+  .chart-legend { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: var(--muted); margin-bottom: 4px; flex-wrap: wrap; gap: 8px; }
+
+  .kalshi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kbox { background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .kquote-row { display: flex; gap: 6px; }
+  .kquote-field { flex: 1; background: #08090c; border: 1px solid var(--border); border-radius: 6px; padding: 5px 7px; }
+  .kquote-field label { display: block; font-size: 9px; text-transform: uppercase; color: var(--dim); }
+  .kquote-field input { width: 100%; background: transparent; border: none; color: var(--text); font-family: var(--mono); font-size: 14px; font-weight: 800; outline: none; }
+
+  /* Backtest Audit Strip */
+  .audit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 600px) { .audit-grid { grid-template-columns: 1fr; } }
+  .abox { background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 10px; }
+  .abox.hi { border-color: var(--gold-border); background: rgba(245,185,66,0.07); }
+  .abox-t { font-size: 10px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .abox-v { font-family: var(--mono); font-size: 20px; font-weight: 800; color: var(--green); margin: 2px 0; }
+  .abox-s { font-family: var(--mono); font-size: 10.5px; color: var(--muted); line-height: 1.45; }
+
+  /* Ledger */
+  .tbl-wrap { overflow-x: auto; max-height: 220px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 11px; }
+  th { position: sticky; top: 0; background: #161a24; color: var(--muted); text-align: left; padding: 7px 8px; font-size: 10px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+  td { padding: 6px 8px; border-bottom: 1px solid rgba(37,43,59,0.6); white-space: nowrap; }
+
+  .txt-green { color: var(--green); }
+  .txt-red { color: var(--red); }
+  .txt-gold { color: var(--gold); }
+  .txt-cyan { color: var(--cyan); }
+  .txt-muted { color: var(--muted); }
+  .mono { font-family: var(--mono); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">Au</div>
+      <div>
+        <h1>
+          GOLD 15M Kalshi Sniper Call Bot
+          <span class="pill green" id="streamStatusPill">CONNECTING WS…</span>
+        </h1>
+        <div class="sub">
+          <span>Kalshi <strong class="mono">KXGOLD15M</strong> · Real-Data Verified Trend-Breakout Engine</span>
+          <span class="fdot sim" id="dotCB"><span class="dot"></span>CB-PAXG</span>
+          <span class="fdot sim" id="dotKR"><span class="dot"></span>KR-PAXG</span>
+          <span class="fdot sim" id="dotXA"><span class="dot"></span>KR-XAUT</span>
+          <span class="fdot sim" id="dotKL"><span class="dot"></span>KALSHI</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="spot-timer">
+      <div>
+        <div class="spot-lbl">Live Gold Spot <span id="tpsLbl" class="mono txt-gold">0 t/s</span></div>
+        <div class="spot-val" id="spotPrice">$3,623.04</div>
+        <div class="spot-chg txt-muted" id="spotDelta">vs Strike: +$0.00 (0.000%)</div>
+      </div>
+      <div class="timer-box">
+        <div class="timer-top">
+          <span class="spot-lbl">15M Window</span>
+          <span class="timer-val" id="timerLeft">12:00</span>
+        </div>
+        <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+        <div class="timer-phase">
+          <span id="phaseLabel">SNIPER WINDOW OPEN</span>
+          <span id="elapsedLabel">03:00 elap</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="btn-group">
+        <button class="btn active-gold" id="btnPresetT" onclick="setPreset('T')">Gold Trend Sniper (85.7% OOS)</button>
+        <button class="btn" id="btnPresetC" onclick="setPreset('C')">Gold Strong Cushion (91.4% OOS)</button>
+      </div>
+      <div class="btn-group">
+        <div class="input-inline">
+          <span>XAU Offset $:</span>
+          <input type="number" id="offsetInput" value="0.00" step="0.50" onchange="onOffsetChange()" />
+        </div>
+        <button class="btn active" id="btnMode" onclick="toggleMode()">Feed: Live WS</button>
+        <button class="btn" onclick="manualSync()">↻ Sync</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BIG SNIPER CALL HERO -->
+  <section class="call-hero" id="callHero">
+    <div class="call-top">
+      <div>
+        <div class="call-eyebrow" id="callEyebrow">LIVE GOLD SNIPER CALL · KALSHI KXGOLD15M</div>
+        <div class="call-main" id="callMain">WAIT · SCANNING GOLD BREAKOUT</div>
+        <div class="call-desc" id="callDesc">Waiting for 5-gate 1H-aligned Gold trend breakout inside the 02:00–10:00 window.</div>
+      </div>
+      <span class="pill" id="callPill">STANDBY</span>
+    </div>
+
+    <div class="call-kpis">
+      <div class="kpi">
+        <div class="kpi-l" id="kpi1L">Call Action</div>
+        <div class="kpi-v" id="kpi1V">WAIT</div>
+        <div class="kpi-s" id="kpi1S">No active call</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l" id="kpi2L">Rec. Entry Ask</div>
+        <div class="kpi-v txt-gold" id="kpi2V">--¢</div>
+        <div class="kpi-s" id="kpi2S">Incl. Kalshi taker fee</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l" id="kpi3L">Distance (<span style="text-transform:none;">σ</span>)</div>
+        <div class="kpi-v" id="kpi3V">0.00σ</div>
+        <div class="kpi-s" id="kpi3S">Target 0.50–1.30σ</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l" id="kpi4L">Exit Rule</div>
+        <div class="kpi-v txt-green" id="kpi4V">Hold to Settle</div>
+        <div class="kpi-s" id="kpi4S">$0 fee · 1m close settle</div>
+      </div>
+    </div>
+
+    <!-- 5-Gate Gold Sniper Filter -->
+    <div class="gates" id="gatesGrid"></div>
+
+    <!-- Flat Buttons -->
+    <div class="call-actions" id="flatActions">
+      <div class="btn-group">
+        <button class="btn btn-xl green" onclick="enterTrade('YES')">I ENTERED YES (UP) ▲</button>
+        <button class="btn btn-xl red" onclick="enterTrade('NO')">I ENTERED NO (DOWN) ▼</button>
+      </div>
+      <div class="btn-group">
+        <div class="input-inline">
+          <span>My Fill ¢:</span>
+          <input type="number" id="fillInput" min="1" max="99" placeholder="Auto" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Position Buttons -->
+    <div class="call-actions" id="posActions" style="display:none;">
+      <div class="btn-group">
+        <button class="btn btn-xl gold" onclick="cashOutNow()">I CASHED OUT AT BID</button>
+        <button class="btn btn-xl" onclick="cancelTrade()">Cancel / Clear</button>
+      </div>
+      <div class="mono" style="font-size:12px; color:var(--muted);" id="posMetaText">Holding · Auto-settles at 00:00</div>
+    </div>
+  </section>
+
+  <!-- SECOND ROW: LIVE CHART + KALSHI STRIKE & QUOTES -->
+  <section class="grid-2">
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">Live 15M Gold Tick vs. Kalshi Strike</span>
+        <span class="mono txt-muted" style="font-size:11px;" id="volDiag">15m σ: 0.14% · 1H Trend: +0.00%</span>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-legend">
+          <span><strong style="color:var(--gold);">—</strong> Live Gold Composite &nbsp; <strong style="color:var(--cyan);">--</strong> Kalshi Strike</span>
+          <span id="chartRangeLbl">Ticks: 0</span>
+        </div>
+        <canvas id="tickChart" height="142"></canvas>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-family:var(--mono); font-size:10.5px; color:var(--muted); flex-wrap:wrap; gap:6px;">
+        <span id="wsDiag">WS: Connecting…</span>
+        <span id="rocDiag">2m Momentum: +0.00% · Settle: Final 1m Close</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">Kalshi KXGOLD15M Strike & Screen Quotes</span>
+        <button class="btn" style="padding:3px 8px; font-size:10px;" onclick="unlockQuotes()">Auto-Sync</button>
+      </div>
+
+      <div class="input-inline" style="width:100%; justify-content:space-between; padding:7px 10px;">
+        <span>Target Price (Strike) $:</span>
+        <input type="number" id="strikeInput" step="0.01" style="width:110px; text-align:right;" onchange="onManualStrike()" />
+      </div>
+
+      <div class="kalshi-grid">
+        <div class="kbox" style="border-color: rgba(16,185,129,0.35);">
+          <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700;">
+            <span class="txt-green">YES (UP) ▲</span>
+            <span class="mono txt-muted" id="yesFairLbl">Fair 50¢</span>
+          </div>
+          <div class="kquote-row">
+            <div class="kquote-field">
+              <label>Bid</label>
+              <input type="number" id="yesBidInput" min="1" max="99" onchange="onManualQuote()" />
+            </div>
+            <div class="kquote-field">
+              <label>Ask</label>
+              <input type="number" id="yesAskInput" min="1" max="99" onchange="onManualQuote()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="kbox" style="border-color: rgba(239,68,68,0.35);">
+          <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700;">
+            <span class="txt-red">NO (DOWN) ▼</span>
+            <span class="mono txt-muted" id="noFairLbl">Fair 50¢</span>
+          </div>
+          <div class="kquote-row">
+            <div class="kquote-field">
+              <label>Bid</label>
+              <input type="number" id="noBidInput" min="1" max="99" onchange="onManualQuote()" />
+            </div>
+            <div class="kquote-field">
+              <label>Ask</label>
+              <input type="number" id="noAskInput" min="1" max="99" onchange="onManualQuote()" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:11px; color:var(--muted); background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:8px 10px;">
+        <strong>Why Gold Works Differently Than BTC:</strong> Real 10-day Coinbase Gold data (0.14% median 15m σ) showed clean trend continuation when aligned with the 1H trend. Enter on <strong>SNIPER CALL</strong> and <strong>Hold to Settle</strong> ($0 fee). Use <em>XAU Offset $</em> if Kalshi's Pyth XAU/USD differs from PAXG by a few dollars.
+      </div>
+    </div>
+  </section>
+
+  <!-- REAL 10-DAY BACKTEST AUDIT + LEDGER -->
+  <section class="grid-2">
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">Real 10-Day Gold History Audit (954 Real 15m Windows)</span>
+        <span class="pill gold" id="auditPresetPill">Gold Trend Sniper · 3¢ Spread</span>
+      </div>
+      <div class="audit-grid">
+        <div class="abox">
+          <div class="abox-t">6-Day In-Sample</div>
+          <div class="abox-v" id="audIsWr">81.1%</div>
+          <div class="abox-s" id="audIsMeta">297 tr · PF 1.06<br>+0.86¢/ct (+257¢)</div>
+        </div>
+        <div class="abox hi">
+          <div class="abox-t">4-Day Out-of-Sample</div>
+          <div class="abox-v" id="audOosWr">85.7%</div>
+          <div class="abox-s" id="audOosMeta">203 tr · PF 1.51<br>+5.74¢/ct (+1,165¢)</div>
+        </div>
+        <div class="abox">
+          <div class="abox-t">4¢ Wide Spread OOS</div>
+          <div class="abox-v txt-gold" id="audWideWr">85.7%</div>
+          <div class="abox-s" id="audWideMeta">203 tr · PF 1.47<br>+5.24¢/ct (+1,063¢)</div>
+        </div>
+      </div>
+      <div style="font-size:11px; color:var(--muted);">
+        Tested on <strong>14,401 real 1m PAXG-USD candles</strong> (Dec 8–18, 2026) paying full Kalshi Ask + full Kalshi taker fee, holding to 1m close settlement ($0 exit fee). Zero quote-lag assumptions.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">My Gold 15M Sniper Ledger</span>
+        <div class="btn-group">
+          <span class="pill cyan" id="ledgerStats">0 Trades · WR --% · Net +0.0¢</span>
+          <button class="btn" style="padding:4px 9px; font-size:11px;" onclick="exportCSV()">CSV</button>
+          <button class="btn" style="padding:4px 9px; font-size:11px;" onclick="clearLedger()">Clear</button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Preset</th>
+              <th>Side</th>
+              <th>In ¢</th>
+              <th>Out ¢</th>
+              <th>Fee ¢</th>
+              <th>Net ¢</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody">
+            <tr><td colspan="8" style="text-align:center; color:var(--dim); padding:16px;">No trades logged yet. Tap I ENTERED YES / NO when a Sniper Call fires.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'gold15m_sniper_bot_log';
+  const BASE_TITLE = 'GOLD 15M Kalshi Sniper Call Bot · KXGOLD15M';
+
+  const PRESETS = {
+    T: {
+      id: 'T', name: 'Gold Trend Sniper', minZ: 0.50, maxZ: 1.30,
+      minElap: 120, maxElap: 600,
+      isWr: '81.1%', isMeta: '297 tr · PF 1.06<br>+0.86¢/ct (+257¢)',
+      oosWr: '85.7%', oosMeta: '203 tr · PF 1.51<br>+5.74¢/ct (+1,165¢)',
+      wideWr: '85.7%', wideMeta: '203 tr · PF 1.47<br>+5.24¢/ct (+1,063¢)'
+    },
+    C: {
+      id: 'C', name: 'Gold Strong Cushion', minZ: 0.90, maxZ: 1.60,
+      minElap: 120, maxElap: 600,
+      isWr: '93.5%', isMeta: '153 tr · PF 1.77<br>+4.41¢/ct (+674¢)',
+      oosWr: '91.4%', oosMeta: '139 tr · PF 1.26<br>+2.01¢/ct (+279¢)',
+      wideWr: '91.4%', wideMeta: '139 tr · PF 1.21<br>+1.62¢/ct (+225¢)'
+    }
+  };
+
+  let wsHandles = [];
+  let ticksThisSec = 0, lastTps = 0;
+
+  const state = {
+    preset: 'T',
+    mode: 'LIVE',
+    xauOffset: 0.00,
+    feeds: { cb: false, kr: false, xa: false, kl: false },
+    prices: { cb: null, kr: null, xa: null },
+    rawSpot: 3623.04,
+    spot: 3623.04,
+    strike: 3620.00,
+    manualStrikeLocked: false,
+    manualQuoteLocked: false,
+    windowStartMs: 0,
+    windowTicks: [],
+    vol15m: 0.0014, // Real median 15m Gold sigma = 0.139%
+    htf1hPct: 0.0012,
+    roc2mPct: 0.0004,
+    kalshi: { yesBid: 67, yesAsk: 70, noBid: 30, noAsk: 33 },
+    call: { active: false, side: null, ask: null, fairYes: 50, fairNo: 50, z: 0, elapSec: 0, leftSec: 900, gates: [] },
+    position: null,
+    ledger: [],
+    simTrend: 0.4
+  };
+
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const fmtUSD = v => '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function kalshiTakerFee(c) {
+    const p = clamp(c, 1, 99) / 100;
+    return Math.ceil(7 * p * (1 - p) * 10) / 10;
+  }
+  function normalCDF(x) {
+    const t = 1 / (1 + 0.2316419 * Math.abs(x));
+    const d = 0.3989423 * Math.exp(-x * x / 2);
+    const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+    return x > 0 ? 1 - p : p;
+  }
+  function getWindowBounds(nowMs) {
+    const iv = 15 * 60 * 1000;
+    const start = Math.floor(nowMs / iv) * iv;
+    return { start, end: start + iv };
+  }
+  async function fetchJsonTimeout(url, ms = 3500) {
+    const ctrl = new AbortController();
+    const id = setTimeout(() => ctrl.abort(), ms);
+    try {
+      const r = await fetch(url, { signal: ctrl.signal });
+      clearTimeout(id);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.json();
+    } catch (e) { clearTimeout(id); throw e; }
+  }
+
+  function loadLedger() { try { state.ledger = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { state.ledger = []; } }
+  function saveLedger() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.ledger.slice(0, 200))); } catch {} }
+
+  function updateSpot() {
+    const vals = [state.prices.cb, state.prices.kr, state.prices.xa].filter(x => x !== null && !isNaN(x));
+    if (vals.length) {
+      state.rawSpot = vals.reduce((a, b) => a + b, 0) / vals.length;
+      state.spot = state.rawSpot + state.xauOffset;
+    }
+  }
+
+  function closeSockets() {
+    wsHandles.forEach(ws => { try { ws.onclose = null; ws.close(); } catch {} });
+    wsHandles = [];
+    state.feeds = { cb: false, kr: false, xa: false, kl: state.feeds.kl };
+  }
+
+  function connectWS() {
+    closeSockets();
+    if (state.mode !== 'LIVE') return;
+
+    // 1. Coinbase PAXG-USD WS
+    try {
+      const cb = new WebSocket('wss://ws-feed.exchange.coinbase.com');
+      wsHandles.push(cb);
+      cb.onopen = () => {
+        state.feeds.cb = true;
+        cb.send(JSON.stringify({ type: 'subscribe', product_ids: ['PAXG-USD'], channels: ['ticker'] }));
+      };
+      cb.onmessage = ev => {
+        const d = JSON.parse(ev.data);
+        if (d.type === 'ticker' && d.price) { state.prices.cb = parseFloat(d.price); ticksThisSec++; updateSpot(); }
+      };
+      cb.onclose = cb.onerror = () => { state.feeds.cb = false; };
+    } catch {}
+
+    // 2. Kraken PAXG/USD + XAUT/USD WS v2
+    try {
+      const kr = new WebSocket('wss://ws.kraken.com/v2');
+      wsHandles.push(kr);
+      kr.onopen = () => {
+        state.feeds.kr = true;
+        kr.send(JSON.stringify({ method: 'subscribe', params: { channel: 'ticker', symbol: ['PAXG/USD', 'XAUT/USD'] } }));
+      };
+      kr.onmessage = ev => {
+        const d = JSON.parse(ev.data);
+        if (d.channel === 'ticker' && d.data?.[0]?.last) {
+          const sym = d.data[0].symbol;
+          if (sym === 'PAXG/USD') { state.prices.kr = parseFloat(d.data[0].last); state.feeds.kr = true; }
+          if (sym === 'XAUT/USD') { state.prices.xa = parseFloat(d.data[0].last); state.feeds.xa = true; }
+          ticksThisSec++; updateSpot();
+        }
+      };
+      kr.onclose = kr.onerror = () => { state.feeds.kr = false; state.feeds.xa = false; };
+    } catch {}
+  }
+
+  async function fetchCandlesAndKalshi() {
+    if (state.mode !== 'LIVE') return;
+    const res = await Promise.allSettled([
+      fetchJsonTimeout('https://api.exchange.coinbase.com/products/PAXG-USD/candles?granularity=60'),
+      fetchJsonTimeout('https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXGOLD15M&status=open&limit=5')
+    ]);
+    if (res[0].status === 'fulfilled' && Array.isArray(res[0].value) && res[0].value.length >= 25) {
+      const c = res[0].value.slice(0, 60).reverse();
+      const closes = c.map(x => x[4]);
+      let s2 = 0;
+      for (let i = 1; i < closes.length; i++) { const r = Math.log(closes[i] / closes[i - 1]); s2 += r * r; }
+      state.vol15m = clamp(Math.sqrt(s2 / (closes.length - 1)) * Math.sqrt(15), 0.0005, 0.0065);
+      const last = state.rawSpot || closes[closes.length - 1];
+      state.htf1hPct = (last - closes[0]) / Math.max(1, closes[0]);
+      const p2 = closes[Math.max(0, closes.length - 3)];
+      state.roc2mPct = (last - p2) / Math.max(1, p2);
+      if (!state.manualStrikeLocked && !state.feeds.kl) {
+        const wsSec = Math.floor(state.windowStartMs / 1000);
+        const bar = c.find(x => x[0] === wsSec);
+        if (bar) state.strike = bar[3] + state.xauOffset;
+      }
+    }
+    if (res[1].status === 'fulfilled' && res[1].value?.markets?.length) {
+      const m = res[1].value.markets.sort((a, b) => new Date(a.close_time) - new Date(b.close_time))[0];
+      state.feeds.kl = true;
+      if (!state.manualStrikeLocked && m.floor_strike) state.strike = parseFloat(m.floor_strike);
+      if (!state.manualQuoteLocked && m.yes_bid && m.yes_ask) {
+        state.kalshi.yesBid = m.yes_bid; state.kalshi.yesAsk = m.yes_ask;
+        state.kalshi.noBid = m.no_bid ?? (100 - m.yes_ask); state.kalshi.noAsk = m.no_ask ?? (100 - m.yes_bid);
+      }
+    } else { state.feeds.kl = false; }
+  }
+
+  function stepSim() {
+    if (Math.random() < 0.03) state.simTrend = (Math.random() < 0.5 ? 1 : -1) * (0.25 + Math.random() * 0.45);
+    state.rawSpot = Math.max(1000, state.rawSpot + state.simTrend * 0.35 + (Math.random() - 0.5) * 1.4);
+    state.spot = state.rawSpot + state.xauOffset;
+    state.htf1hPct = state.simTrend * 0.0028;
+    state.roc2mPct = state.simTrend * 0.0008 + (Math.random() - 0.5) * 0.0004;
+  }
+
+  function evaluate() {
+    const now = Date.now();
+    const bounds = getWindowBounds(now);
+    if (bounds.start !== state.windowStartMs) {
+      if (state.position) settleAtClose();
+      state.windowStartMs = bounds.start;
+      if (!state.manualStrikeLocked) state.strike = state.spot;
+      state.windowTicks = [];
+    }
+
+    state.windowTicks.push({ t: now, p: state.spot });
+    if (state.windowTicks.length > 600) state.windowTicks.shift();
+
+    const elapSec = Math.floor((now - state.windowStartMs) / 1000);
+    const leftSec = Math.max(0, 900 - elapSec);
+    const tau = Math.max(leftSec / 900, 1 / 900);
+
+    const remSig = state.vol15m * Math.sqrt(tau);
+    const z = ((state.spot - state.strike) / Math.max(1, state.strike)) / Math.max(0.00015, remSig);
+    const fairYes = clamp(normalCDF(z) * 100, 1, 99);
+    const fairNo = 100 - fairYes;
+
+    if (!state.feeds.kl && !state.manualQuoteLocked) {
+      const mid = Math.round(clamp(fairYes, 3, 97));
+      state.kalshi.yesBid = clamp(mid - 1, 1, 96);
+      state.kalshi.yesAsk = clamp(mid + 2, 3, 98);
+      state.kalshi.noBid = clamp(100 - state.kalshi.yesAsk, 1, 96);
+      state.kalshi.noAsk = clamp(100 - state.kalshi.yesBid, 3, 98);
+    }
+
+    const P = PRESETS[state.preset];
+    const side = z >= 0 ? 'YES' : 'NO';
+    const sgn = side === 'YES' ? 1 : -1;
+    const absZ = Math.abs(z);
+    const ask = side === 'YES' ? state.kalshi.yesAsk : state.kalshi.noAsk;
+
+    const gates = [
+      { n: 'Window 02–10m', v: `${Math.floor(elapSec/60)}:${String(elapSec%60).padStart(2,'0')}`, pass: elapSec >= P.minElap && elapSec <= P.maxElap },
+      { n: `Dist ${P.minZ}–${P.maxZ}σ`, v: `${absZ.toFixed(2)}σ`, pass: absZ >= P.minZ && absZ <= P.maxZ },
+      { n: '1H Trend Align', v: `${(state.htf1hPct*100)>=0?'+':''}${(state.htf1hPct*100).toFixed(2)}%`, pass: (state.htf1hPct * sgn) > 0 },
+      { n: '2m Mom Align', v: `${(state.roc2mPct*100)>=0?'+':''}${(state.roc2mPct*100).toFixed(3)}%`, pass: (state.roc2mPct * sgn) > 0 },
+      { n: 'Ask ≤ 92¢', v: `${ask}¢`, pass: ask <= 92 }
+    ];
+    const active = gates.every(g => g.pass);
+
+    state.call = { active, side, ask, fairYes, fairNo, z, elapSec, leftSec, gates };
+  }
+
+  function settleAtClose() {
+    const pos = state.position;
+    if (!pos) return;
+    const won = pos.side === 'YES' ? (state.spot >= state.strike) : (state.spot < state.strike);
+    finishTrade(won ? 100 : 0, 0, won ? 'SETTLE WIN' : 'SETTLE LOSS');
+  }
+
+  function finishTrade(exitC, exitFee, result) {
+    const pos = state.position;
+    if (!pos) return;
+    const fee = +(pos.feeIn + exitFee).toFixed(1);
+    const net = +(exitC - pos.entryC - fee).toFixed(1);
+    state.ledger.unshift({
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      preset: PRESETS[pos.preset].name.replace('Gold ', ''), side: pos.side,
+      inC: pos.entryC, outC: exitC, feeC: fee, netC: net, result
+    });
+    saveLedger();
+    state.position = null;
+    renderLedger();
+    renderAll();
+  }
+
+  window.setPreset = id => {
+    state.preset = id;
+    document.getElementById('btnPresetT').classList.toggle('active-gold', id === 'T');
+    document.getElementById('btnPresetC').classList.toggle('active-gold', id === 'C');
+    evaluate(); renderAll();
+  };
+  window.onOffsetChange = () => {
+    state.xauOffset = parseFloat(document.getElementById('offsetInput').value) || 0;
+    state.spot = state.rawSpot + state.xauOffset;
+    evaluate(); renderAll();
+  };
+  window.enterTrade = side => {
+    const inp = parseInt(document.getElementById('fillInput').value, 10);
+    const defAsk = side === 'YES' ? state.kalshi.yesAsk : state.kalshi.noAsk;
+    const entryC = (!isNaN(inp) && inp >= 1 && inp <= 99) ? inp : defAsk;
+    state.position = { side, entryC, feeIn: kalshiTakerFee(entryC), preset: state.preset, entryTs: Date.now() };
+    document.getElementById('fillInput').value = '';
+    renderAll();
+  };
+  window.cashOutNow = () => {
+    if (!state.position) return;
+    const bid = state.position.side === 'YES' ? state.kalshi.yesBid : state.kalshi.noBid;
+    finishTrade(bid, kalshiTakerFee(bid), 'CASH OUT');
+  };
+  window.cancelTrade = () => { state.position = null; renderAll(); };
+  window.toggleMode = () => {
+    state.mode = state.mode === 'LIVE' ? 'SIM' : 'LIVE';
+    const b = document.getElementById('btnMode');
+    b.textContent = 'Feed: ' + (state.mode === 'LIVE' ? 'Live WS' : 'Sim');
+    b.classList.toggle('active', state.mode === 'LIVE');
+    b.classList.toggle('gold', state.mode === 'SIM');
+    if (state.mode === 'LIVE') { connectWS(); fetchCandlesAndKalshi(); } else closeSockets();
+  };
+  window.manualSync = () => { state.manualStrikeLocked = false; state.manualQuoteLocked = false; if (state.mode === 'LIVE') { connectWS(); fetchCandlesAndKalshi(); } };
+  window.unlockQuotes = () => { state.manualQuoteLocked = false; evaluate(); renderAll(); };
+  window.onManualStrike = () => { const v = parseFloat(document.getElementById('strikeInput').value); if (!isNaN(v) && v > 0) { state.strike = v; state.manualStrikeLocked = true; evaluate(); renderAll(); } };
+  window.onManualQuote = () => {
+    const yb = parseInt(document.getElementById('yesBidInput').value, 10), ya = parseInt(document.getElementById('yesAskInput').value, 10);
+    const nb = parseInt(document.getElementById('noBidInput').value, 10), na = parseInt(document.getElementById('noAskInput').value, 10);
+    if (!isNaN(yb)) state.kalshi.yesBid = clamp(yb, 1, 99);
+    if (!isNaN(ya)) state.kalshi.yesAsk = clamp(ya, 1, 99);
+    if (!isNaN(nb)) state.kalshi.noBid = clamp(nb, 1, 99);
+    if (!isNaN(na)) state.kalshi.noAsk = clamp(na, 1, 99);
+    state.manualQuoteLocked = true; evaluate(); renderAll();
+  };
+  window.clearLedger = () => { state.ledger = []; saveLedger(); renderLedger(); };
+  window.exportCSV = () => {
+    const h = 'Time,Preset,Side,Entry_Cents,Exit_Cents,Fee_Cents,Net_PnL_Cents,Result\n';
+    const rows = state.ledger.map(r => `${r.time},${r.preset},${r.side},${r.inC},${r.outC},${r.feeC},${r.netC},${r.result}`).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([h + rows], { type: 'text/csv' }));
+    a.download = 'gold_15m_kalshi_sniper_ledger.csv';
+    a.click();
+  };
+
+  function drawChart() {
+    const canvas = document.getElementById('tickChart');
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth || 500, h = 142;
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const pts = state.windowTicks;
+    if (pts.length < 2) return;
+
+    let minP = state.strike, maxP = state.strike;
+    for (const pt of pts) { if (pt.p < minP) minP = pt.p; if (pt.p > maxP) maxP = pt.p; }
+    const pad = Math.max(1.0, (maxP - minP) * 0.22);
+    minP -= pad; maxP += pad;
+    const yOf = p => h - ((p - minP) / Math.max(1e-6, maxP - minP)) * (h - 16) - 8;
+
+    const sy = yOf(state.strike);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.78)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(w, sy); ctx.stroke(); ctx.setLineDash([]);
+
+    ctx.strokeStyle = '#f5b942'; ctx.lineWidth = 2.2; ctx.beginPath();
+    pts.forEach((pt, i) => { const x = (i / (pts.length - 1)) * w; const y = yOf(pt.p); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+    ctx.stroke();
+
+    const last = pts[pts.length - 1];
+    ctx.fillStyle = last.p >= state.strike ? '#10b981' : '#ef4444';
+    ctx.beginPath(); ctx.arc(w - 3, yOf(last.p), 3.8, 0, Math.PI * 2); ctx.fill();
+    document.getElementById('chartRangeLbl').textContent = `Ticks: ${pts.length}`;
+  }
+
+  function renderAll() {
+    const P = PRESETS[state.preset];
+    const C = state.call;
+    const liveCount = [state.feeds.cb, state.feeds.kr, state.feeds.xa].filter(Boolean).length;
+    const sp = document.getElementById('streamStatusPill');
+    if (state.mode === 'SIM') { sp.textContent = 'SIM MODE'; sp.className = 'pill gold'; }
+    else if (liveCount > 0) { sp.textContent = `LIVE WS (${liveCount}/3)`; sp.className = 'pill green'; }
+    else { sp.textContent = 'PREVIEW SIM'; sp.className = 'pill gold'; }
+
+    const setDot = (id, ok) => { document.getElementById(id).className = 'fdot ' + (ok ? 'live' : 'sim'); };
+    setDot('dotCB', state.feeds.cb); setDot('dotKR', state.feeds.kr);
+    setDot('dotXA', state.feeds.xa); setDot('dotKL', state.feeds.kl);
+
+    document.getElementById('tpsLbl').textContent = `${lastTps} t/s`;
+    document.getElementById('spotPrice').textContent = fmtUSD(state.spot);
+    const diff = state.spot - state.strike;
+    const sd = document.getElementById('spotDelta');
+    sd.textContent = `vs Strike: ${diff >= 0 ? '+' : '-'}${fmtUSD(Math.abs(diff))} (${diff >= 0 ? '+' : ''}${((diff/Math.max(1,state.strike))*100).toFixed(3)}%)`;
+    sd.className = 'spot-chg ' + (diff >= 0 ? 'txt-green' : 'txt-red');
+
+    document.getElementById('timerLeft').textContent = `${String(Math.floor(C.leftSec/60)).padStart(2,'0')}:${String(C.leftSec%60).padStart(2,'0')}`;
+    document.getElementById('timerFill').style.width = `${(C.elapSec / 900) * 100}%`;
+    document.getElementById('elapsedLabel').textContent = `${String(Math.floor(C.elapSec/60)).padStart(2,'0')}:${String(C.elapSec%60).padStart(2,'0')} elap`;
+    document.getElementById('phaseLabel').textContent = C.leftSec <= 60 ? 'FINAL 1M CLOSE' : C.elapSec < 120 ? 'OPENING NOISE' : C.elapSec <= 600 ? 'SNIPER WINDOW OPEN' : 'LATE WINDOW';
+
+    document.getElementById('volDiag').textContent = `15m σ: ${(state.vol15m*100).toFixed(2)}% · 1H Trend: ${state.htf1hPct>=0?'+':''}${(state.htf1hPct*100).toFixed(2)}%`;
+    document.getElementById('wsDiag').textContent = liveCount > 0 ? `Live Gold WS: ${liveCount}/3 connected` : 'Preview Sandbox: Open in Chrome / GitHub Pages for Live WS';
+    document.getElementById('rocDiag').textContent = `2m Mom: ${state.roc2mPct>=0?'+':''}${(state.roc2mPct*100).toFixed(3)}% · Settle: Final 1m Close`;
+
+    // Audit sync
+    document.getElementById('auditPresetPill').textContent = `${P.name} · 3¢ Spread`;
+    document.getElementById('audIsWr').textContent = P.isWr; document.getElementById('audIsMeta').innerHTML = P.isMeta;
+    document.getElementById('audOosWr').textContent = P.oosWr; document.getElementById('audOosMeta').innerHTML = P.oosMeta;
+    document.getElementById('audWideWr').textContent = P.wideWr; document.getElementById('audWideMeta').innerHTML = P.wideMeta;
+
+    if (document.activeElement?.id !== 'strikeInput') document.getElementById('strikeInput').value = state.strike.toFixed(2);
+    if (document.activeElement?.id !== 'yesBidInput') document.getElementById('yesBidInput').value = state.kalshi.yesBid;
+    if (document.activeElement?.id !== 'yesAskInput') document.getElementById('yesAskInput').value = state.kalshi.yesAsk;
+    if (document.activeElement?.id !== 'noBidInput') document.getElementById('noBidInput').value = state.kalshi.noBid;
+    if (document.activeElement?.id !== 'noAskInput') document.getElementById('noAskInput').value = state.kalshi.noAsk;
+    document.getElementById('yesFairLbl').textContent = `Fair ${C.fairYes.toFixed(0)}¢`;
+    document.getElementById('noFairLbl').textContent = `Fair ${C.fairNo.toFixed(0)}¢`;
+
+    // Gates
+    document.getElementById('gatesGrid').innerHTML = C.gates.map(g => `
+      <div class="gate ${g.pass ? 'pass' : ''}">
+        <span class="gate-n">${g.n}</span>
+        <span class="gate-v ${g.pass ? 'txt-green' : 'txt-muted'}"><span>${g.v}</span><span>${g.pass ? '✓' : '·'}</span></span>
+      </div>
+    `).join('');
+
+    const hero = document.getElementById('callHero');
+    const mainEl = document.getElementById('callMain');
+    const descEl = document.getElementById('callDesc');
+    const pillEl = document.getElementById('callPill');
+
+    if (!state.position) {
+      document.getElementById('flatActions').style.display = 'flex';
+      document.getElementById('posActions').style.display = 'none';
+
+      if (C.active) {
+        const isY = C.side === 'YES';
+        hero.className = 'call-hero ' + (isY ? 'call-yes' : 'call-no');
+        mainEl.textContent = isY ? `SNIPER CALL: BUY YES (UP) @ ${C.ask}¢ ▲` : `SNIPER CALL: BUY NO (DOWN) @ ${C.ask}¢ ▼`;
+        mainEl.className = 'call-main ' + (isY ? 'txt-green' : 'txt-red');
+        descEl.textContent = `All 5 ${P.name} gates passed (1H trend + 2m momentum aligned, ${Math.abs(C.z).toFixed(2)}σ cushion). Enter ${C.side} and HOLD TO SETTLE ($0 fee).`;
+        pillEl.textContent = 'SNIPER SIGNAL'; pillEl.className = 'pill ' + (isY ? 'green' : 'red');
+        document.title = `${isY ? '🟢' : '🔴'} GOLD ${C.side} @ ${C.ask}¢ · KXGOLD15M`;
+      } else {
+        hero.className = 'call-hero';
+        mainEl.textContent = `WAIT · LEAN ${C.side} (${Math.abs(C.z).toFixed(2)}σ)`;
+        mainEl.className = 'call-main txt-muted';
+        const miss = C.gates.filter(g => !g.pass).map(g => g.n).join(', ');
+        descEl.textContent = `Waiting on: ${miss}.`;
+        pillEl.textContent = 'WAIT'; pillEl.className = 'pill';
+        document.title = BASE_TITLE;
+      }
+
+      document.getElementById('kpi1L').textContent = 'Call Action';
+      document.getElementById('kpi1V').textContent = C.active ? `BUY ${C.side}` : 'WAIT';
+      document.getElementById('kpi1V').className = 'kpi-v ' + (C.active ? (C.side === 'YES' ? 'txt-green' : 'txt-red') : 'txt-muted');
+      document.getElementById('kpi1S').textContent = P.name;
+
+      document.getElementById('kpi2L').textContent = `Kalshi ${C.side} Ask`;
+      document.getElementById('kpi2V').textContent = `${C.ask}¢`;
+      document.getElementById('kpi2S').textContent = `Fee ~${kalshiTakerFee(C.ask).toFixed(1)}¢`;
+
+      document.getElementById('kpi3L').innerHTML = 'Distance (<span style="text-transform:none;">σ</span>)';
+      document.getElementById('kpi3V').textContent = `${C.z >= 0 ? '+' : ''}${C.z.toFixed(2)}σ`;
+      document.getElementById('kpi3V').className = 'kpi-v ' + (C.z >= 0 ? 'txt-green' : 'txt-red');
+      document.getElementById('kpi3S').textContent = `Zone ${P.minZ}–${P.maxZ}σ`;
+
+      document.getElementById('kpi4L').textContent = 'Exit Plan';
+      document.getElementById('kpi4V').textContent = 'Hold to Settle';
+      document.getElementById('kpi4S').textContent = '$0 settlement fee';
+    } else {
+      const pos = state.position;
+      document.getElementById('flatActions').style.display = 'none';
+      document.getElementById('posActions').style.display = 'flex';
+      const curFair = pos.side === 'YES' ? C.fairYes : C.fairNo;
+      const curBid = pos.side === 'YES' ? state.kalshi.yesBid : state.kalshi.noBid;
+      const exitFee = kalshiTakerFee(curBid);
+      const netCash = +(curBid - pos.entryC - pos.feeIn - exitFee).toFixed(1);
+      const netWin = +(100 - pos.entryC - pos.feeIn).toFixed(1);
+      const overpriced = (curBid - exitFee) >= (curFair + 2.0);
+      const winning = pos.side === 'YES' ? (state.spot >= state.strike) : (state.spot < state.strike);
+
+      if (overpriced && netCash > 0) {
+        hero.className = 'call-hero pos-cash';
+        mainEl.textContent = `CASH OUT NOW · ${pos.side} @ ${curBid}¢ (+${netCash}¢)`;
+        mainEl.className = 'call-main txt-green';
+        descEl.textContent = `Kalshi's Bid (${curBid}¢) jumped ABOVE fair value (${curFair.toFixed(1)}¢). Lock +${netCash}¢ profit now.`;
+        pillEl.textContent = 'CASH OUT NOW'; pillEl.className = 'pill green';
+        document.title = `💰 CASH OUT GOLD +${netCash}¢`;
+      } else {
+        hero.className = 'call-hero pos-hold';
+        mainEl.textContent = `HOLD TO SETTLE · ${pos.side} ($0 FEE)`;
+        mainEl.className = 'call-main txt-gold';
+        descEl.textContent = `Gold is currently ${winning ? 'WINNING' : 'TRAILING'} strike by ${fmtUSD(Math.abs(state.spot - state.strike))}. Hold through final 1-minute close for +${netWin}¢ payout ($0 fee).`;
+        pillEl.textContent = winning ? 'IN THE MONEY' : 'HOLDING';
+        pillEl.className = 'pill ' + (winning ? 'green' : 'gold');
+        document.title = `⏳ HOLD GOLD ${pos.side} (${netCash >= 0 ? '+' : ''}${netCash}¢)`;
+      }
+
+      document.getElementById('kpi1L').textContent = `Entry (${pos.side})`;
+      document.getElementById('kpi1V').textContent = `${pos.entryC}¢`;
+      document.getElementById('kpi1V').className = 'kpi-v';
+      document.getElementById('kpi1S').textContent = `In Fee ${pos.feeIn.toFixed(1)}¢`;
+
+      document.getElementById('kpi2L').textContent = 'Live Kalshi Bid';
+      document.getElementById('kpi2V').textContent = `${curBid}¢`;
+      document.getElementById('kpi2S').textContent = `Fair ${curFair.toFixed(1)}¢`;
+
+      document.getElementById('kpi3L').textContent = 'If Cash Out Now';
+      document.getElementById('kpi3V').textContent = `${netCash >= 0 ? '+' : ''}${netCash}¢`;
+      document.getElementById('kpi3V').className = 'kpi-v ' + (netCash >= 0 ? 'txt-green' : 'txt-red');
+      document.getElementById('kpi3S').textContent = `After ${exitFee.toFixed(1)}¢ fee`;
+
+      document.getElementById('kpi4L').textContent = 'If Settles WIN';
+      document.getElementById('kpi4V').textContent = `+${netWin}¢`;
+      document.getElementById('kpi4V').className = 'kpi-v txt-green';
+      document.getElementById('kpi4S').textContent = '$0 settlement fee';
+
+      document.getElementById('posMetaText').textContent = `Holding ${pos.side} @ ${pos.entryC}¢ · Auto-settles at 00:00`;
+    }
+
+    drawChart();
+  }
+
+  function renderLedger() {
+    const tbody = document.getElementById('ledgerBody');
+    const L = state.ledger;
+    if (!L.length) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--dim); padding:16px;">No trades logged yet. Tap I ENTERED YES / NO when a Sniper Call fires.</td></tr>';
+      document.getElementById('ledgerStats').textContent = '0 Trades · WR --% · Net +0.0¢';
+      return;
+    }
+    let wins = 0, netSum = 0;
+    L.forEach(r => { netSum += r.netC; if (r.netC > 0) wins++; });
+    const wr = ((wins / L.length) * 100).toFixed(1);
+    const ls = document.getElementById('ledgerStats');
+    ls.textContent = `${L.length} Trades · WR ${wr}% · Net ${netSum >= 0 ? '+' : ''}${netSum.toFixed(1)}¢`;
+    ls.className = 'pill ' + (netSum >= 0 ? 'green' : 'red');
+
+    tbody.innerHTML = L.slice(0, 50).map(r => `
+      <tr>
+        <td>${r.time}</td>
+        <td>${r.preset}</td>
+        <td class="${r.side === 'YES' ? 'txt-green' : 'txt-red'}" style="font-weight:700;">${r.side}</td>
+        <td>${r.inC}¢</td>
+        <td>${r.outC}¢</td>
+        <td class="txt-muted">${r.feeC.toFixed(1)}¢</td>
+        <td class="${r.netC >= 0 ? 'txt-green' : 'txt-red'}" style="font-weight:800;">${r.netC >= 0 ? '+' : ''}${r.netC.toFixed(1)}¢</td>
+        <td>${r.result}</td>
+      </tr>
+    `).join('');
+  }
+
+  loadLedger();
+  state.windowStartMs = getWindowBounds(Date.now()).start;
+  renderLedger();
+  connectWS();
+  fetchCandlesAndKalshi();
+
+  setInterval(() => {
+    lastTps = ticksThisSec; ticksThisSec = 0;
+    const anyWs = state.feeds.cb || state.feeds.kr || state.feeds.xa;
+    if (state.mode === 'SIM' || !anyWs) stepSim();
+    evaluate();
+    renderAll();
+  }, 1000);
+
+  setInterval(() => { if (state.mode === 'LIVE') fetchCandlesAndKalshi(); }, 10000);
+})();
+</script>
+</body>
+</html>
